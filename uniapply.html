@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniApply — One Application. Multiple Universities & Bursaries.</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink: #0b0e1a;
+  --paper: #f6f3ee;
+  --cream: #faf8f4;
+  --green: #1a6b45;
+  --green-mid: #20895a;
+  --green-light: #27b877;
+  --green-pale: #e6f4ed;
+  --gold: #c47f1a;
+  --gold-pale: #fdf3e0;
+  --gold-border: #f0c87a;
+  --wa: #25D366;
+  --wa-dark: #128C7E;
+  --muted: #6a6b7a;
+  --border: #e2ddd6;
+  --blue: #1a4fa0;
+  --blue-pale: #e8eef8;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'Outfit', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 60px;
+  background: rgba(250,248,244,0.94); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  animation: slideDown 0.5s ease both;
+}
+.logo { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.logo span { color: var(--green); }
+nav ul { list-style: none; display: flex; gap: 32px; }
+nav ul a { text-decoration: none; color: var(--muted); font-size: 0.88rem; font-weight: 500; transition: color 0.2s; }
+nav ul a:hover { color: var(--ink); }
+.nav-cta { background: var(--ink); color: #fff; padding: 10px 22px; border-radius: 100px; font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+.nav-cta:hover { background: var(--green); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: grid; grid-template-columns: 55% 45%;
+  align-items: center; padding: 110px 60px 80px; gap: 40px;
+  position: relative; overflow: hidden;
+}
+.orb { position: absolute; border-radius: 50%; pointer-events: none; }
+.orb1 { top: -180px; right: -120px; width: 650px; height: 650px; background: radial-gradient(circle, #c5e8d6 0%, transparent 65%); opacity: 0.55; animation: drift 10s ease-in-out infinite; }
+.orb2 { bottom: -100px; left: -100px; width: 400px; height: 400px; background: radial-gradient(circle, #fce9c5 0%, transparent 65%); opacity: 0.4; animation: drift 13s ease-in-out infinite reverse; }
+
+.hero-left { position: relative; z-index: 2; }
+
+.pill-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; animation: fadeUp 0.6s 0.1s both; }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 100px; font-size: 0.78rem; font-weight: 600; }
+.pill.g { background: var(--green-pale); color: var(--green); border: 1px solid #9dd6b8; }
+.pill.au { background: var(--gold-pale); color: var(--gold); border: 1px solid var(--gold-border); }
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8rem, 4.8vw, 4.6rem);
+  line-height: 1.08; font-weight: 700; color: var(--ink); margin-bottom: 22px;
+  animation: fadeUp 0.7s 0.25s both;
+}
+.hero h1 em { font-style: italic; color: var(--green); }
+.ug { position: relative; display: inline-block; }
+.ug::after { content: ''; position: absolute; bottom: 2px; left: 0; right: 0; height: 4px; background: var(--gold); border-radius: 2px; opacity: 0.6; }
+
+.hero-sub { font-size: 1.05rem; color: var(--muted); line-height: 1.72; max-width: 500px; margin-bottom: 32px; animation: fadeUp 0.7s 0.4s both; }
+.hero-sub strong { color: var(--ink); }
+
+/* ONE-APP VISUAL */
+.oav {
+  display: flex; align-items: center; gap: 16px;
+  background: #fff; border: 1px solid var(--border); border-radius: 18px;
+  padding: 18px 22px; margin-bottom: 30px;
+  animation: fadeUp 0.7s 0.55s both;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+.oav-item { text-align: center; flex: 1; }
+.oav-num { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 700; line-height: 1; }
+.oav-num.g { color: var(--green); }
+.oav-num.au { color: var(--gold); }
+.oav-label { font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-top: 3px; }
+.oav-div { width: 1px; height: 48px; background: var(--border); }
+.oav-eq { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.3rem; font-weight: 700; flex-shrink: 0; }
+
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; animation: fadeUp 0.7s 0.7s both; }
+.btn-primary { display: inline-flex; align-items: center; gap: 9px; background: var(--ink); color: #fff; padding: 14px 26px; border-radius: 100px; font-size: 0.95rem; font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 6px 24px rgba(11,14,26,0.28); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(11,14,26,0.35); }
+.btn-wa { display: inline-flex; align-items: center; gap: 9px; background: var(--wa); color: #fff; padding: 14px 26px; border-radius: 100px; font-size: 0.95rem; font-weight: 600; text-decoration: none; transition: transform 0.2s; box-shadow: 0 6px 24px rgba(37,211,102,0.32); }
+.btn-wa:hover { transform: translateY(-2px); background: #21c05d; }
+
+.hero-trust { margin-top: 36px; display: flex; align-items: center; gap: 14px; animation: fadeUp 0.7s 0.85s both; }
+.tavs { display: flex; }
+.tavs span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; margin-left: -10px; background: var(--green-pale); }
+.tavs span:first-child { margin-left: 0; }
+.trust-text { font-size: 0.82rem; color: var(--muted); }
+.trust-text strong { color: var(--ink); display: block; font-size: 0.9rem; }
+
+/* DASHBOARD MOCK */
+.hero-right { position: relative; z-index: 2; animation: fadeUp 0.8s 0.35s both; }
+.dash { background: #fff; border-radius: 24px; box-shadow: 0 32px 80px rgba(11,14,26,0.15); overflow: hidden; border: 1px solid var(--border); }
+.dash-head { background: var(--ink); padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+.dash-av { width: 36px; height: 36px; border-radius: 50%; background: var(--green-mid); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.dash-name { color: #fff; font-weight: 600; font-size: 0.9rem; }
+.dash-sub { color: rgba(255,255,255,0.5); font-size: 0.72rem; }
+.dash-badge { background: var(--green-mid); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 100px; }
+.dash-body { padding: 20px 24px; }
+.dash-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+.uni-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.uni-pill { display: flex; align-items: center; gap: 6px; background: var(--blue-pale); color: var(--blue); border: 1px solid #c5d7f2; padding: 5px 12px; border-radius: 100px; font-size: 0.72rem; font-weight: 600; }
+.uni-pill .ck { background: var(--blue); color: #fff; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; }
+.hr { height: 1px; background: var(--border); margin: 14px 0; }
+.bur-pills { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.bur-pill { display: flex; align-items: center; justify-content: space-between; background: var(--gold-pale); border: 1px solid var(--gold-border); padding: 8px 12px; border-radius: 10px; font-size: 0.72rem; }
+.bur-name { font-weight: 600; color: var(--ink); }
+.bur-amt { color: var(--gold); font-weight: 700; }
+.bur-status { font-size: 0.65rem; color: var(--green); font-weight: 700; background: var(--green-pale); padding: 2px 8px; border-radius: 100px; }
+.dash-btn { width: 100%; padding: 12px; background: var(--green); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: 'Outfit', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+.fbadge { position: absolute; background: #fff; border-radius: 14px; padding: 11px 16px; box-shadow: 0 10px 36px rgba(0,0,0,0.13); border: 1px solid var(--border); z-index: 5; }
+.fbadge.fb1 { top: 10px; right: -20px; }
+.fbadge.fb2 { bottom: 10px; left: -24px; }
+.fb-v { font-size: 1rem; font-weight: 700; color: var(--ink); }
+.fb-v span { font-size: 0.72rem; color: var(--green); font-weight: 600; }
+.fb-l { font-size: 0.68rem; color: var(--muted); }
+
+/* POWER BANNER */
+.banner { background: var(--ink); color: #fff; padding: 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; }
+.bn { text-align: center; padding: 10px 20px; }
+.bn-num { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 700; }
+.bn-num.g { color: var(--green-light); }
+.bn-num.au { color: var(--gold-border); }
+.bn-lbl { font-size: 0.85rem; color: rgba(255,255,255,0.55); margin-top: 6px; }
+
+/* SECTION HELPERS */
+.sec-tag { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--green); font-weight: 700; display: inline-block; margin-bottom: 14px; }
+.sec-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 700; line-height: 1.2; }
+
+/* BIG IDEA */
+.big-idea { padding: 100px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.bi-left h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 3.5vw, 3.4rem); font-weight: 700; line-height: 1.15; margin-bottom: 22px; }
+.bi-left h2 em { font-style: italic; color: var(--green); }
+.bi-left p { color: var(--muted); font-size: 1rem; line-height: 1.75; margin-bottom: 16px; }
+.bi-checks { display: flex; flex-direction: column; gap: 14px; margin-top: 30px; }
+.bi-check { display: flex; align-items: flex-start; gap: 14px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; transition: box-shadow 0.2s; }
+.bi-check:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.07); }
+.bi-ci { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.bi-ci.g { background: var(--green-pale); }
+.bi-ci.au { background: var(--gold-pale); }
+.bi-ct { font-weight: 700; font-size: 0.95rem; margin-bottom: 3px; }
+.bi-cd { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+
+.vs-wrap { display: flex; flex-direction: column; gap: 20px; }
+.vs-card { border-radius: 20px; padding: 28px; position: relative; overflow: hidden; }
+.vs-card.old { background: #f2f2f2; border: 1px solid #ddd; }
+.vs-card.nw { background: var(--ink); color: #fff; }
+.vs-lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 14px; }
+.vs-card.old .vs-lbl { color: #999; }
+.vs-card.nw .vs-lbl { color: var(--green-light); }
+.vs-steps { display: flex; flex-direction: column; gap: 9px; }
+.vs-step { display: flex; align-items: center; gap: 10px; font-size: 0.83rem; }
+.vs-dot { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; flex-shrink: 0; }
+.vs-card.old .vs-dot { background: #ccc; color: #666; }
+.vs-card.nw .vs-dot { background: var(--green-mid); color: #fff; }
+.vs-card.old .vs-step { color: var(--muted); text-decoration: line-through; opacity: 0.6; }
+.vs-card.nw .vs-step { color: rgba(255,255,255,0.85); }
+.vs-arrow { text-align: center; font-size: 1.5rem; color: var(--green); }
+.vs-badge { position: absolute; top: 14px; right: 16px; background: var(--green-mid); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 100px; }
+
+/* PILLARS */
+.pillars { background: var(--paper); padding: 100px 60px; }
+.pillars-hd { text-align: center; margin-bottom: 60px; }
+.pillars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.pillar { background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 36px 30px; position: relative; overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease, box-shadow 0.25s; }
+.pillar:hover { transform: translateY(-4px) !important; box-shadow: 0 16px 48px rgba(0,0,0,0.09); }
+.pillar::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; }
+.pg::after { background: linear-gradient(90deg, var(--green), var(--green-light)); }
+.pau::after { background: linear-gradient(90deg, var(--gold), #f0c850); }
+.pb::after { background: linear-gradient(90deg, var(--blue), #4a7fd4); }
+.pillar-icon { font-size: 2.4rem; margin-bottom: 16px; }
+.pillar h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+.pillar p { font-size: 0.87rem; color: var(--muted); line-height: 1.65; }
+.ptag { display: inline-block; margin-top: 16px; font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 100px; }
+.pg .ptag { background: var(--green-pale); color: var(--green); }
+.pau .ptag { background: var(--gold-pale); color: var(--gold); }
+.pb .ptag { background: var(--blue-pale); color: var(--blue); }
+
+/* BURSARY SECTION */
+.bursary-sec { padding: 100px 60px; }
+.bur-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; margin-bottom: 60px; }
+.bur-intro h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+.bur-intro h2 em { font-style: italic; color: var(--gold); }
+.bur-intro p { color: var(--muted); line-height: 1.72; font-size: 0.97rem; }
+.bur-stat { background: var(--gold-pale); border: 2px solid var(--gold-border); border-radius: 20px; padding: 28px 30px; text-align: center; margin-top: 28px; }
+.bsn { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 700; color: var(--gold); line-height: 1; }
+.bsl { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+.bur-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.bur-card { background: #fff; border: 1.5px solid var(--border); border-radius: 18px; padding: 22px; transition: border-color 0.2s, transform 0.2s; position: relative; opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
+.bur-card:hover { border-color: var(--gold-border); transform: translateY(-3px) !important; }
+.bc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+.bc-icon { font-size: 1.6rem; }
+.bc-sector { font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 100px; background: var(--gold-pale); color: var(--gold); }
+.bc-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
+.bc-amt { font-size: 0.82rem; color: var(--green); font-weight: 600; margin-bottom: 8px; }
+.bc-reqs { font-size: 0.75rem; color: var(--muted); line-height: 1.55; }
+.bc-match { position: absolute; top: -8px; right: 14px; background: var(--green); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 3px 10px; border-radius: 100px; }
+
+/* CHANNELS */
+.channels { background: var(--paper); padding: 100px 60px; }
+.ch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 56px; }
+.ch-card { border-radius: 28px; padding: 48px 44px; overflow: hidden; position: relative; transition: transform 0.25s; opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
+.ch-card:hover { transform: translateY(-4px) !important; }
+.ch-card.web { background: var(--ink); color: #fff; }
+.ch-card.wa { background: linear-gradient(135deg, #075E54, var(--wa-dark)); color: #fff; }
+.ch-icon { font-size: 2.8rem; margin-bottom: 18px; }
+.ch-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; margin-bottom: 10px; }
+.ch-desc { font-size: 0.92rem; opacity: 0.75; line-height: 1.68; margin-bottom: 24px; max-width: 360px; }
+.ch-features { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.ch-features li { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; opacity: 0.88; }
+.ch-features li::before { content: '✓'; font-weight: 700; }
+.ch-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 100px; font-weight: 700; font-size: 0.88rem; text-decoration: none; margin-top: 28px; transition: transform 0.2s; }
+.ch-btn:hover { transform: translateY(-2px); }
+.ch-card.web .ch-btn { background: #fff; color: var(--ink); }
+.ch-card.wa .ch-btn { background: #fff; color: var(--wa-dark); }
+
+/* FORM */
+.apply-sec { padding: 100px 60px; }
+.apply-intro { text-align: center; margin-bottom: 56px; }
+.apply-wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 1px solid var(--border); border-radius: 32px; overflow: hidden; box-shadow: 0 24px 72px rgba(0,0,0,0.08); }
+.apply-hd { background: linear-gradient(135deg, #0b0e1a 0%, #1a2540 100%); padding: 40px 52px; color: #fff; }
+.apply-hd h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+.apply-hd p { opacity: 0.55; font-size: 0.9rem; }
+.ah-chips { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.ah-chip { display: flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 100px; font-size: 0.75rem; font-weight: 600; }
+.ah-chip.g { background: rgba(39,184,119,0.2); color: var(--green-light); border: 1px solid rgba(39,184,119,0.3); }
+.ah-chip.au { background: rgba(196,127,26,0.2); color: var(--gold-border); border: 1px solid rgba(196,127,26,0.3); }
+
+.progress-bar { display: flex; align-items: center; margin-top: 26px; }
+.prog-step { display: flex; align-items: center; gap: 8px; }
+.pd { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; flex-shrink: 0; transition: all 0.3s; }
+.pd.act { background: var(--green-mid); color: #fff; }
+.pd.dn { background: var(--green-light); color: #fff; }
+.pd.pn { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.4); }
+.pl { font-size: 0.68rem; color: rgba(255,255,255,0.5); }
+.pl.act { color: #fff; font-weight: 600; }
+.pline { flex: 1; height: 2px; background: rgba(255,255,255,0.12); margin: 0 6px; transition: background 0.3s; }
+.pline.dn { background: var(--green-mid); }
+
+.form-body { padding: 44px 52px; }
+.form-step { display: none; }
+.form-step.active { display: block; animation: fadeUp 0.35s ease; }
+.step-hd { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+.step-sub { font-size: 0.87rem; color: var(--muted); margin-bottom: 28px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.form-row.full { grid-template-columns: 1fr; }
+.fg { display: flex; flex-direction: column; gap: 6px; }
+.fg label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.fg input, .fg select, .fg textarea { padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.92rem; font-family: 'Outfit', sans-serif; background: var(--cream); color: var(--ink); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(26,107,69,0.1); background: #fff; }
+.fg textarea { resize: vertical; min-height: 90px; }
+
+.ms-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.ms-counter { font-size: 0.75rem; font-weight: 700; padding: 5px 14px; border-radius: 100px; }
+.ms-counter.g { background: var(--green-pale); color: var(--green); border: 1px solid #9dd6b8; }
+.ms-counter.au { background: var(--gold-pale); color: var(--gold); border: 1px solid var(--gold-border); }
+
+.uni-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.uni-card { border: 2px solid var(--border); border-radius: 14px; padding: 16px 14px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--cream); position: relative; }
+.uni-card:hover { border-color: var(--blue); background: var(--blue-pale); }
+.uni-card.sel { border-color: var(--blue); background: var(--blue-pale); }
+.uni-ck { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 0.6rem; display: none; align-items: center; justify-content: center; font-weight: 700; }
+.uni-card.sel .uni-ck { display: flex; }
+.uni-em { font-size: 1.8rem; margin-bottom: 6px; }
+.uni-nm { font-size: 0.78rem; font-weight: 700; }
+.uni-ct { font-size: 0.68rem; color: var(--muted); }
+.uni-ap { font-size: 0.65rem; color: var(--blue); font-weight: 600; margin-top: 3px; }
+
+.bur-sel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bur-sel-card { display: flex; align-items: flex-start; gap: 12px; border: 2px solid var(--border); border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; background: var(--cream); }
+.bur-sel-card:hover { border-color: var(--gold-border); background: var(--gold-pale); }
+.bur-sel-card.sel { border-color: var(--gold-border); background: var(--gold-pale); }
+.bsc-i { font-size: 1.5rem; flex-shrink: 0; }
+.bsc-info { flex: 1; }
+.bsc-nm { font-size: 0.82rem; font-weight: 700; margin-bottom: 2px; }
+.bsc-amt { font-size: 0.75rem; color: var(--gold); font-weight: 600; }
+.bsc-f { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+.bsc-ck { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; transition: all 0.2s; margin-top: 2px; }
+.bur-sel-card.sel .bsc-ck { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+.upload-zone { border: 2px dashed var(--border); border-radius: 16px; padding: 28px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--cream); }
+.upload-zone:hover, .upload-zone.drag-over { border-color: var(--green); background: var(--green-pale); }
+.upload-zone .ui { font-size: 2.2rem; margin-bottom: 8px; }
+.upload-zone p { color: var(--muted); font-size: 0.87rem; }
+.upload-zone strong { color: var(--green); }
+.ufiles { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.ufile { display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 13px; font-size: 0.82rem; }
+.ufile .ufn { flex: 1; font-weight: 500; }
+.ufile .ufr { cursor: pointer; color: #d44; }
+
+.rev-block { background: var(--cream); border: 1px solid var(--border); border-radius: 16px; padding: 24px 28px; margin-bottom: 18px; }
+.rev-block h4 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; margin-bottom: 14px; }
+.rev-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rv label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 3px; }
+.rv span { font-weight: 700; font-size: 0.9rem; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.tu { background: var(--blue-pale); color: var(--blue); border: 1px solid #c5d7f2; padding: 4px 12px; border-radius: 100px; font-size: 0.75rem; font-weight: 700; }
+.tb { background: var(--gold-pale); color: var(--gold); border: 1px solid var(--gold-border); padding: 4px 12px; border-radius: 100px; font-size: 0.75rem; font-weight: 700; }
+
+.consent-row { display: flex; align-items: flex-start; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+.consent-row input { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; margin-top: 2px; flex-shrink: 0; }
+.consent-row label { font-size: 0.85rem; color: var(--muted); cursor: pointer; line-height: 1.6; }
+.consent-row a { color: var(--green); }
+.info-note { background: var(--green-pale); border: 1px solid #9dd6b8; border-radius: 14px; padding: 16px 20px; font-size: 0.85rem; color: var(--green); display: flex; gap: 10px; align-items: flex-start; }
+
+.form-footer { display: flex; justify-content: space-between; align-items: center; padding: 24px 52px; border-top: 1px solid var(--border); background: var(--cream); }
+.btn-back { padding: 11px 22px; border-radius: 100px; border: 1.5px solid var(--border); background: #fff; font-size: 0.88rem; font-weight: 600; cursor: pointer; font-family: 'Outfit', sans-serif; transition: border-color 0.2s; }
+.btn-back:hover { border-color: var(--ink); }
+.btn-next { padding: 11px 28px; border-radius: 100px; background: var(--green); color: #fff; border: none; font-size: 0.92rem; font-weight: 700; cursor: pointer; font-family: 'Outfit', sans-serif; display: flex; align-items: center; gap: 8px; transition: background 0.2s, transform 0.15s; }
+.btn-next:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+.success-state { text-align: center; padding: 64px 40px; }
+.suc-icon { font-size: 4rem; margin-bottom: 18px; animation: popIn 0.5s ease; }
+.success-state h3 { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 700; margin-bottom: 10px; }
+.success-state p { color: var(--muted); font-size: 0.97rem; max-width: 460px; margin: 0 auto 24px; line-height: 1.7; }
+.sref { display: inline-block; background: var(--green-pale); border: 1px solid #9dd6b8; padding: 10px 24px; border-radius: 100px; font-size: 0.9rem; font-weight: 700; color: var(--green); letter-spacing: 1px; }
+.stags { display: flex; gap: 10px; justify-content: center; margin: 20px 0 30px; flex-wrap: wrap; }
+.sacts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* FAQ */
+.faq-sec { background: var(--paper); padding: 80px 60px; }
+.faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 920px; margin: 56px auto 0; }
+.faq-item { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px; cursor: pointer; transition: box-shadow 0.2s; }
+.faq-item:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.06); }
+.faq-q { font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.faq-tog { color: var(--green); font-size: 1.2rem; flex-shrink: 0; }
+.faq-a { font-size: 0.85rem; color: var(--muted); line-height: 1.65; margin-top: 10px; display: none; }
+.faq-item.open .faq-a { display: block; }
+
+footer { background: var(--ink); color: rgba(255,255,255,0.55); padding: 60px; text-align: center; }
+footer .logo { color: #fff; display: block; margin-bottom: 12px; font-size: 1.8rem; }
+footer a { color: var(--green-light); text-decoration: none; }
+footer p { font-size: 0.85rem; line-height: 1.8; }
+
+/* ANIMATIONS */
+@keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes drift { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-20px,20px); } }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+@keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+
+.gold-tip { background: var(--gold-pale); border: 1px solid var(--gold-border); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; font-size: 0.85rem; color: var(--gold); display: flex; gap: 10px; align-items: center; }
+
+@media (max-width: 960px) {
+  nav { padding: 16px 24px; } nav ul { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+  .hero-right { display: none; }
+  .banner { grid-template-columns: repeat(2,1fr); padding: 40px 24px; }
+  .big-idea, .bur-intro { grid-template-columns: 1fr; gap: 40px; }
+  .pillars-grid, .bur-grid { grid-template-columns: 1fr; }
+  .ch-grid, .faq-grid { grid-template-columns: 1fr; }
+  .uni-grid { grid-template-columns: repeat(2,1fr); }
+  .bur-sel-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .apply-hd, .form-body { padding: 28px 22px; }
+  .form-footer { padding: 20px 22px; }
+  .big-idea, .bursary-sec, .apply-sec, .pillars, .channels, .faq-sec { padding: 60px 24px; }
+  .rev-row { grid-template-columns: 1fr; }
+  .ah-chips { flex-wrap: wrap; }
+}
+</style>
+
+<!-- Add this just before </head> -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Uni<span>Apply</span></a>
+  <ul>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#bursaries">Bursaries</a></li>
+    <li><a href="#channels">Apply via</a></li>
+    <li><a href="#apply">Apply now</a></li>
+  </ul>
+  <a href="#apply" class="nav-cta">Start Free Application →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="hero-left">
+    <div class="pill-row">
+      <span class="pill g"><span class="pill-dot"></span>Apply to up to 5 Universities</span>
+      <span class="pill au"><span class="pill-dot"></span>20+ Bursaries — One Form</span>
+    </div>
+
+    <h1>One Application.<br><em>Every University.</em><br>Every <span class="ug">Bursary.</span></h1>
+
+    <p class="hero-sub">
+      Stop filling the same form ten times. UniApply lets you apply to <strong>multiple universities</strong> and <strong>dozens of bursaries</strong> simultaneously — in a single guided application via our website or on <strong>WhatsApp</strong>.
+    </p>
+
+    <div class="oav">
+      <div class="oav-item">
+        <div class="oav-num" style="color:var(--ink)">1</div>
+        <div class="oav-label">Application Form</div>
+      </div>
+      <div class="oav-eq">=</div>
+      <div class="oav-item">
+        <div class="oav-num g">5</div>
+        <div class="oav-label">Universities</div>
+      </div>
+      <div class="oav-div"></div>
+      <div class="oav-item">
+        <div class="oav-num au">20+</div>
+        <div class="oav-label">Bursaries</div>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#apply" class="btn-primary">📝 Apply on Website</a>
+      <a href="https://wa.me/27600000000?text=Hi!+I+want+to+apply+to+university+and+bursaries" target="_blank" class="btn-wa">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Chat on WhatsApp
+      </a>
+    </div>
+
+    <div class="hero-trust">
+      <div class="tavs">
+        <span>👩🏾</span><span>👨🏻</span><span>👩🏿</span><span>👨🏽</span><span>👩🏼</span>
+      </div>
+      <div class="trust-text">
+        <strong>12,400+ students applied this year</strong>
+        Saving an average of 14 hours of admin per learner
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO DASHBOARD MOCKUP -->
+  <div class="hero-right">
+    <div style="position:relative; padding:30px 30px 30px 30px;">
+      <div class="fbadge fb1">
+        <div style="font-size:1.2rem;">🎓</div>
+        <div class="fb-v">5 <span>universities</span></div>
+        <div class="fb-l">submitted at once</div>
+      </div>
+      <div class="fbadge fb2">
+        <div style="font-size:1.2rem;">💰</div>
+        <div class="fb-v">R180k <span>in bursaries</span></div>
+        <div class="fb-l">applied in 4 minutes</div>
+      </div>
+      <div class="dash">
+        <div class="dash-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="dash-av">👩🏾</div>
+            <div>
+              <div class="dash-name">Aisha Mokoena</div>
+              <div class="dash-sub">BSc Computer Science · 2026</div>
+            </div>
+          </div>
+          <div class="dash-badge">✓ In Review</div>
+        </div>
+        <div class="dash-body">
+          <div class="dash-lbl">Universities Applied To (5)</div>
+          <div class="uni-pills">
+            <div class="uni-pill"><div class="ck">✓</div>UCT</div>
+            <div class="uni-pill"><div class="ck">✓</div>Wits</div>
+            <div class="uni-pill"><div class="ck">✓</div>UP</div>
+            <div class="uni-pill"><div class="ck">✓</div>Stellenbosch</div>
+            <div class="uni-pill"><div class="ck">✓</div>UJ</div>
+          </div>
+          <div class="hr"></div>
+          <div class="dash-lbl">Bursaries Applied (3)</div>
+          <div class="bur-pills">
+            <div class="bur-pill"><div class="bur-name">NSFAS</div><div class="bur-amt">Full funding</div><div class="bur-status">Matched ✓</div></div>
+            <div class="bur-pill"><div class="bur-name">Sasol Bursary</div><div class="bur-amt">R80,000</div><div class="bur-status">Matched ✓</div></div>
+            <div class="bur-pill"><div class="bur-name">MTN Foundation</div><div class="bur-amt">R60,000</div><div class="bur-status">Matched ✓</div></div>
+          </div>
+          <button class="dash-btn">🚀 1 Application Submitted to All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BANNER -->
+<div class="banner">
+  <div class="bn"><div class="bn-num g">50+</div><div class="bn-lbl">Partner Universities</div></div>
+  <div class="bn"><div class="bn-num au">20+</div><div class="bn-lbl">Bursaries & Scholarships</div></div>
+  <div class="bn"><div class="bn-num g">4 min</div><div class="bn-lbl">Average Completion Time</div></div>
+  <div class="bn"><div class="bn-num au">R2.1B+</div><div class="bn-lbl">Funding Facilitated</div></div>
+</div>
+
+<!-- BIG IDEA -->
+<section class="big-idea" id="how">
+  <div class="bi-left">
+    <div class="sec-tag">The UniApply Difference</div>
+    <h2>Why apply <em>once</em><br>when you can reach everywhere?</h2>
+    <p>Every year, thousands of students miss out on university placements and bursary funding — not because they weren't qualified, but because they ran out of time filling in separate forms for each institution.</p>
+    <p>UniApply solves this. Your profile, documents, and history are entered once and distributed to every university and bursary you select — simultaneously.</p>
+    <div class="bi-checks">
+      <div class="bi-check">
+        <div class="bi-ci g">🏛️</div>
+        <div><div class="bi-ct">Apply to up to 5 Universities at once</div><div class="bi-cd">Select from 50+ partner institutions. One form reaches them all — no repeated data entry, no duplicate uploads.</div></div>
+      </div>
+      <div class="bi-check">
+        <div class="bi-ci au">💰</div>
+        <div><div class="bi-ct">Get matched to bursaries automatically</div><div class="bi-cd">Based on your field of study, grades, and background, we surface every bursary you qualify for. Apply to all of them in seconds.</div></div>
+      </div>
+      <div class="bi-check">
+        <div class="bi-ci g">📱</div>
+        <div><div class="bi-ct">Website or WhatsApp — your choice</div><div class="bi-cd">Our WhatsApp bot handles the full multi-university and bursary application conversationally, including document uploads.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="vs-wrap">
+      <div class="vs-card old">
+        <div class="vs-lbl">❌ The Old Way</div>
+        <div class="vs-steps">
+          <div class="vs-step"><div class="vs-dot">1</div>Find UCT website → fill form → upload docs</div>
+          <div class="vs-step"><div class="vs-dot">2</div>Find Wits website → fill same form again</div>
+          <div class="vs-step"><div class="vs-dot">3</div>Find Stellenbosch → re-enter everything again</div>
+          <div class="vs-step"><div class="vs-dot">4</div>Search Google for bursaries individually</div>
+          <div class="vs-step"><div class="vs-dot">5</div>Apply to each bursary separately</div>
+          <div class="vs-step"><div class="vs-dot">6</div>Miss deadlines. Miss opportunities.</div>
+        </div>
+      </div>
+      <div class="vs-arrow">↓</div>
+      <div class="vs-card nw">
+        <div class="vs-badge">UniApply</div>
+        <div class="vs-lbl">✅ The UniApply Way</div>
+        <div class="vs-steps">
+          <div class="vs-step"><div class="vs-dot">1</div>Fill one guided form — personal & academic</div>
+          <div class="vs-step"><div class="vs-dot">2</div>Select universities (up to 5) in one click</div>
+          <div class="vs-step"><div class="vs-dot">3</div>Get auto-matched bursaries — select all</div>
+          <div class="vs-step"><div class="vs-dot">4</div>Upload documents once — shared everywhere</div>
+          <div class="vs-step"><div class="vs-dot">5</div>Hit Submit — done in under 5 minutes ✅</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="pillars">
+  <div class="pillars-hd">
+    <div class="sec-tag">Core Features</div>
+    <h2 class="sec-title">Everything built around you</h2>
+  </div>
+  <div class="pillars-grid">
+    <div class="pillar pg">
+      <div class="pillar-icon">🏛️</div>
+      <h3>Multi-University Applications</h3>
+      <p>Select up to 5 universities from our network of 50+ partner institutions. Your single application is tailored and sent to each simultaneously — maximising your chances of acceptance.</p>
+      <span class="ptag">Up to 5 at once</span>
+    </div>
+    <div class="pillar pau">
+      <div class="pillar-icon">💰</div>
+      <h3>Bursary Matching & Application</h3>
+      <p>Our system auto-matches you to every bursary you qualify for based on your grades, field of study, and income profile. Apply to all matched bursaries with a single checkbox — no extra forms.</p>
+      <span class="ptag">20+ Bursaries</span>
+    </div>
+    <div class="pillar pb">
+      <div class="pillar-icon">💬</div>
+      <h3>WhatsApp Application Bot</h3>
+      <p>No browser needed. Chat with our bot on WhatsApp to complete the full multi-university and bursary application — including uploading documents as WhatsApp photos.</p>
+      <span class="ptag">Works on any phone</span>
+    </div>
+    <div class="pillar pg">
+      <div class="pillar-icon">📎</div>
+      <h3>Upload Once, Share Everywhere</h3>
+      <p>Upload your ID, matric results, and transcripts a single time. We securely distribute them to every university and bursary provider you've applied to — no re-uploading.</p>
+      <span class="ptag">POPIA-compliant</span>
+    </div>
+    <div class="pillar pau">
+      <div class="pillar-icon">🎯</div>
+      <h3>Smart Eligibility Matching</h3>
+      <p>Based on your APS score, field of study, and financial information, we only show institutions and bursaries you actually qualify for — saving time and protecting morale.</p>
+      <span class="ptag">No wasted applications</span>
+    </div>
+    <div class="pillar pb">
+      <div class="pillar-icon">📊</div>
+      <h3>Real-Time Tracking</h3>
+      <p>Track the status of all your university and bursary applications in one dashboard. Get notified the moment there's an update — via email and WhatsApp.</p>
+      <span class="ptag">Live status updates</span>
+    </div>
+  </div>
+</section>
+
+<!-- BURSARY SPOTLIGHT -->
+<section class="bursary-sec" id="bursaries">
+  <div class="bur-intro">
+    <div>
+      <div class="sec-tag">Bursaries & Funding</div>
+      <h2>Millions in bursaries.<br><em>One application.</em></h2>
+      <p>South Africa has billions in unclaimed bursary funding every year. Most students don't apply because finding and applying to each one is overwhelming. UniApply matches you to every bursary you qualify for and submits on your behalf — all as part of your single application.</p>
+      <p style="margin-top:12px;">From NSFAS and corporate bursaries to sector-specific funding — it's all in one place.</p>
+    </div>
+    <div>
+      <div class="bur-stat">
+        <div class="bsn">R2.1B+</div>
+        <div class="bsl">in bursary funding facilitated through UniApply<br>for students across South Africa</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bur-grid">
+    <div class="bur-card">
+      <div class="bc-match">Auto-matched</div>
+      <div class="bc-top"><div class="bc-icon">🎓</div><div class="bc-sector">Government</div></div>
+      <div class="bc-name">NSFAS Bursary</div>
+      <div class="bc-amt">Full tuition + living allowance</div>
+      <div class="bc-reqs">For financially needy SA students. Covers tuition, accommodation, meals & transport at public universities.</div>
+    </div>
+    <div class="bur-card">
+      <div class="bc-match">Auto-matched</div>
+      <div class="bc-top"><div class="bc-icon">⛽</div><div class="bc-sector">Engineering</div></div>
+      <div class="bc-name">Sasol Bursary Programme</div>
+      <div class="bc-amt">Up to R80,000 per year</div>
+      <div class="bc-reqs">Chemical, Mechanical & Electrical Engineering. Min 70% in Maths & Science. Includes vacation work placement.</div>
+    </div>
+    <div class="bur-card">
+      <div class="bc-top"><div class="bc-icon">📡</div><div class="bc-sector">ICT</div></div>
+      <div class="bc-name">MTN Foundation Bursary</div>
+      <div class="bc-amt">Up to R60,000 per year</div>
+      <div class="bc-reqs">IT, Computer Science & Telecoms students. Min APS 28. Preference to first-generation university students.</div>
+    </div>
+    <div class="bur-card">
+      <div class="bc-match">Auto-matched</div>
+      <div class="bc-top"><div class="bc-icon">💊</div><div class="bc-sector">Health</div></div>
+      <div class="bc-name">Netcare Bursary</div>
+      <div class="bc-amt">Full tuition + stipend</div>
+      <div class="bc-reqs">Nursing, Pharmacy & Physiotherapy. Includes workplace training and possible employment after graduation.</div>
+    </div>
+    <div class="bur-card">
+      <div class="bc-top"><div class="bc-icon">🏦</div><div class="bc-sector">Finance</div></div>
+      <div class="bc-name">ABSA Bursary</div>
+      <div class="bc-amt">Up to R70,000 per year</div>
+      <div class="bc-reqs">BCom, Accounting, Finance & Actuarial Science. Min 65% average. Leadership qualities taken into account.</div>
+    </div>
+    <div class="bur-card">
+      <div class="bc-top"><div class="bc-icon">⚡</div><div class="bc-sector">Energy</div></div>
+      <div class="bc-name">Eskom Bursary</div>
+      <div class="bc-amt">Full tuition + accommodation</div>
+      <div class="bc-reqs">Electrical, Mechanical & Industrial Engineering and Quantity Surveying. Includes a mentorship programme.</div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:40px;">
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;">...and 14+ more bursaries — matched automatically when you apply.</p>
+    <a href="#apply" class="btn-primary" style="display:inline-flex;">Apply &amp; Get Matched to All Bursaries →</a>
+  </div>
+</section>
+
+<!-- CHANNELS -->
+<section class="channels" id="channels">
+  <div style="text-align:center;">
+    <div class="sec-tag">Application Channels</div>
+    <h2 class="sec-title">Apply your way</h2>
+  </div>
+  <div class="ch-grid">
+    <div class="ch-card web">
+      <div class="ch-icon">🖥️</div>
+      <div class="ch-title">Apply on Website</div>
+      <div class="ch-desc">Use our guided multi-step form to select universities, get auto-matched to bursaries, upload documents once, and submit everything simultaneously.</div>
+      <ul class="ch-features">
+        <li>Select up to 5 universities simultaneously</li>
+        <li>Auto-matched bursary recommendations</li>
+        <li>Drag &amp; drop document upload (once)</li>
+        <li>Live application status dashboard</li>
+        <li>Email &amp; WhatsApp notifications</li>
+      </ul>
+      <a href="#apply" class="ch-btn">Start Web Application →</a>
+    </div>
+    <div class="ch-card wa">
+      <div class="ch-icon">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </div>
+      <div class="ch-title">Apply via WhatsApp</div>
+      <div class="ch-desc">Our intelligent bot guides you through selecting multiple universities, matching bursaries, and submitting documents — all through a simple WhatsApp conversation.</div>
+      <ul class="ch-features">
+        <li>Multi-university selection via chat</li>
+        <li>Bursary matching built into conversation</li>
+        <li>Send documents as WhatsApp photos</li>
+        <li>English, Zulu &amp; Afrikaans supported</li>
+        <li>Works on any phone, any data speed</li>
+      </ul>
+      <a href="https://wa.me/27600000000?text=Hi!+I+want+to+apply+to+university+and+bursaries" target="_blank" class="ch-btn">Open WhatsApp Now →</a>
+    </div>
+  </div>
+</section>
+
+<!-- APPLICATION FORM -->
+<section class="apply-sec" id="apply">
+  <div class="apply-intro">
+    <div class="sec-tag">Online Application</div>
+    <h2 class="sec-title" style="max-width:560px;margin:0 auto;">Apply to universities &amp; bursaries in one go</h2>
+  </div>
+
+  <div class="apply-wrap">
+    <div class="apply-hd">
+      <h2>UniApply Application Form</h2>
+      <p>One form. Multiple universities. Multiple bursaries. Takes about 4–6 minutes.</p>
+      <div class="ah-chips">
+        <span class="ah-chip g">🏛️ Up to 5 Universities</span>
+        <span class="ah-chip au">💰 Auto-matched Bursaries</span>
+        <span class="ah-chip g">📱 WhatsApp Updates</span>
+      </div>
+      <div class="progress-bar">
+        <div class="prog-step"><div class="pd act" id="pd1">1</div><div class="pl act" id="pl1">Personal</div></div>
+        <div class="pline" id="pln1"></div>
+        <div class="prog-step"><div class="pd pn" id="pd2">2</div><div class="pl" id="pl2">Universities</div></div>
+        <div class="pline" id="pln2"></div>
+        <div class="prog-step"><div class="pd pn" id="pd3">3</div><div class="pl" id="pl3">Bursaries</div></div>
+        <div class="pline" id="pln3"></div>
+        <div class="prog-step"><div class="pd pn" id="pd4">4</div><div class="pl" id="pl4">Academic</div></div>
+        <div class="pline" id="pln4"></div>
+        <div class="prog-step"><div class="pd pn" id="pd5">5</div><div class="pl" id="pl5">Documents</div></div>
+        <div class="pline" id="pln5"></div>
+        <div class="prog-step"><div class="pd pn" id="pd6">6</div><div class="pl" id="pl6">Submit</div></div>
+      </div>
+    </div>
+
+    <div class="form-body" id="formBody">
+
+      <!-- STEP 1: PERSONAL -->
+      <div class="form-step active" id="step1">
+        <div class="step-hd">Personal Information</div>
+        <div class="step-sub">Your details are entered once and shared securely with all your chosen institutions and bursary providers.</div>
+        <div class="form-row">
+          <div class="fg"><label>First Name</label><input type="text" placeholder="e.g. Aisha" id="fname"></div>
+          <div class="fg"><label>Last Name</label><input type="text" placeholder="e.g. Mokoena" id="lname"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>SA ID / Passport Number</label><input type="text" placeholder="Your ID or Passport number"></div>
+          <div class="fg"><label>Date of Birth</label><input type="date"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Email Address</label><input type="email" placeholder="you@email.com"></div>
+          <div class="fg"><label>WhatsApp / Phone Number</label><input type="tel" placeholder="+27 60 000 0000"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Home Province</label>
+            <select>
+              <option>Select province</option>
+              <option>Gauteng</option><option>Western Cape</option><option>KwaZulu-Natal</option>
+              <option>Eastern Cape</option><option>Limpopo</option><option>Mpumalanga</option>
+              <option>North West</option><option>Free State</option><option>Northern Cape</option><option>Other / International</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Race (for BBBEE bursary matching)</label>
+            <select><option>Prefer not to say</option><option>African / Black</option><option>Coloured</option><option>Indian / Asian</option><option>White</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: UNIVERSITIES -->
+      <div class="form-step" id="step2">
+        <div class="step-hd">Select Your Universities</div>
+        <div class="step-sub">Choose up to 5 universities. Your application will be submitted to all selected institutions simultaneously — no repeated forms.</div>
+        <div class="ms-label">
+          <span style="font-size:0.85rem;color:var(--muted);">Click to select — up to 5 universities</span>
+          <span class="ms-counter g" id="uniCounter">🏛️ 0 of 5 selected</span>
+        </div>
+        <div class="uni-grid">
+          <div class="uni-card" onclick="toggleUni(this,'UCT')"><div class="uni-ck">✓</div><div class="uni-em">🏛️</div><div class="uni-nm">UCT</div><div class="uni-ct">Cape Town</div><div class="uni-ap">Min APS: 30</div></div>
+          <div class="uni-card" onclick="toggleUni(this,'Wits')"><div class="uni-ck">✓</div><div class="uni-em">⚡</div><div class="uni-nm">Wits</div><div class="uni-ct">Johannesburg</div><div class="uni-ap">Min APS: 28</div></div>
+          <div class="uni-card" onclick="toggleUni(this,'UP')"><div class="uni-ck">✓</div><div class="uni-em">🌿</div><div class="uni-nm">Univ. of Pretoria</div><div class="uni-ct">Pretoria</div><div class="uni-ap">Min APS: 26</div></div>
+          <div class="uni-card" onclick="toggleUni(this,'Stellenbosch')"><div class="uni-ck">✓</div><div class="uni-em">🍇</div><div class="uni-nm">Stellenbosch</div><div class="uni-ct">Stellenbosch</div><div class="uni-ap">Min APS: 28</div></div>
+          <div class="uni-card" onclick="toggleUni(this,'UKZN')"><div class="uni-ck">✓</div><div class="uni-em">🌊</div><div class="uni-nm">UKZN</div><div class="uni-ct">Durban</div><div class="uni-ap">Min APS: 24</div></div>
+          <div class="uni-card" onclick="toggleUni(this,'UJ')"><div class="uni-ck">✓</div><div class="uni-em">🏙️</div><div class="uni-nm">UJ</div><div class="uni-ct">Johannesburg</div><div class="uni-ap">Min APS: 24</div></div>
+          <div class="uni-card" onclick="toggleUni(this,'NMU')"><div class="uni-ck">✓</div><div class="uni-em">🌅</div><div class="uni-nm">NMU</div><div class="uni-ct">Port Elizabeth</div><div class="uni-ap">Min APS: 22</div></div>
+          <div class="uni-card" onclick="toggleUni(this,'UNISA')"><div class="uni-ck">✓</div><div class="uni-em">💻</div><div class="uni-nm">UNISA</div><div class="uni-ct">Distance Learning</div><div class="uni-ap">Open entry</div></div>
+          <div class="uni-card" onclick="toggleUni(this,'TUT')"><div class="uni-ck">✓</div><div class="uni-em">🔧</div><div class="uni-nm">TUT</div><div class="uni-ct">Pretoria</div><div class="uni-ap">Min APS: 20</div></div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Field of Study</label>
+            <select id="fieldOfStudy">
+              <option>Select field</option>
+              <option>Computer Science / IT</option><option>Engineering</option><option>Medicine / Health Sciences</option>
+              <option>Law</option><option>Commerce / Business</option><option>Education</option>
+              <option>Social Sciences</option><option>Humanities &amp; Arts</option><option>Natural Sciences</option><option>Built Environment</option>
+            </select>
+          </div>
+          <div class="fg"><label>Specific Programme / Degree</label><input type="text" placeholder="e.g. BSc Computer Science"></div>
+        </div>
+      </div>
+
+      <!-- STEP 3: BURSARIES -->
+      <div class="form-step" id="step3">
+        <div class="step-hd">Select Your Bursaries</div>
+        <div class="step-sub">These bursaries may match your profile. Select as many as you like — all included in your single submission at no extra effort.</div>
+        <div class="gold-tip">
+          <span style="font-size:1.3rem;">💡</span>
+          <span><strong>Tip:</strong> Select all bursaries that seem relevant. There's no cost or penalty — only missed funding if you don't apply.</span>
+        </div>
+        <div class="ms-label">
+          <span style="font-size:0.85rem;color:var(--muted);">Select any that apply to you</span>
+          <span class="ms-counter au" id="bursaryCounter">💰 0 selected</span>
+        </div>
+        <div class="bur-sel-grid">
+          <div class="bur-sel-card" onclick="toggleBursary(this,'NSFAS')"><div class="bsc-i">🎓</div><div class="bsc-info"><div class="bsc-nm">NSFAS</div><div class="bsc-amt">Full tuition + living allowance</div><div class="bsc-f">All fields · Gov. funded</div></div><div class="bsc-ck">✓</div></div>
+          <div class="bur-sel-card" onclick="toggleBursary(this,'Sasol')"><div class="bsc-i">⛽</div><div class="bsc-info"><div class="bsc-nm">Sasol Bursary</div><div class="bsc-amt">Up to R80,000/yr</div><div class="bsc-f">Engineering · Energy</div></div><div class="bsc-ck">✓</div></div>
+          <div class="bur-sel-card" onclick="toggleBursary(this,'MTN Foundation')"><div class="bsc-i">📡</div><div class="bsc-info"><div class="bsc-nm">MTN Foundation</div><div class="bsc-amt">Up to R60,000/yr</div><div class="bsc-f">ICT · Computer Science</div></div><div class="bsc-ck">✓</div></div>
+          <div class="bur-sel-card" onclick="toggleBursary(this,'Netcare')"><div class="bsc-i">💊</div><div class="bsc-info"><div class="bsc-nm">Netcare Bursary</div><div class="bsc-amt">Full tuition + stipend</div><div class="bsc-f">Health Sciences</div></div><div class="bsc-ck">✓</div></div>
+          <div class="bur-sel-card" onclick="toggleBursary(this,'ABSA')"><div class="bsc-i">🏦</div><div class="bsc-info"><div class="bsc-nm">ABSA Bursary</div><div class="bsc-amt">Up to R70,000/yr</div><div class="bsc-f">Finance · Accounting</div></div><div class="bsc-ck">✓</div></div>
+          <div class="bur-sel-card" onclick="toggleBursary(this,'Eskom')"><div class="bsc-i">⚡</div><div class="bsc-info"><div class="bsc-nm">Eskom Bursary</div><div class="bsc-amt">Full tuition + accommodation</div><div class="bsc-f">Engineering · Built Env.</div></div><div class="bsc-ck">✓</div></div>
+          <div class="bur-sel-card" onclick="toggleBursary(this,'Dept. of Education')"><div class="bsc-i">📚</div><div class="bsc-info"><div class="bsc-nm">Dept. of Education</div><div class="bsc-amt">Full bursary + placement</div><div class="bsc-f">Education · Teaching</div></div><div class="bsc-ck">✓</div></div>
+          <div class="bur-sel-card" onclick="toggleBursary(this,'Anglo American')"><div class="bsc-i">⛏️</div><div class="bsc-info"><div class="bsc-nm">Anglo American</div><div class="bsc-amt">Up to R90,000/yr</div><div class="bsc-f">Mining · Geology · Eng.</div></div><div class="bsc-ck">✓</div></div>
+        </div>
+      </div>
+
+      <!-- STEP 4: ACADEMIC -->
+      <div class="form-step" id="step4">
+        <div class="step-hd">Academic History</div>
+        <div class="step-sub">Used to verify your eligibility for selected universities and to match you to the most relevant bursaries.</div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Current Education Level</label>
+            <select><option>Matric / Grade 12 (In Progress)</option><option>Matric / Grade 12 (Completed)</option><option>Currently at University</option><option>Completed Diploma</option><option>Completed Degree</option></select>
+          </div>
+          <div class="fg"><label>Year of Matric / Graduation</label><input type="number" placeholder="e.g. 2024" min="2000" max="2026"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Matric Average % or APS Score</label><input type="text" placeholder="e.g. 72% or APS 28"></div>
+          <div class="fg"><label>Previous School / Institution</label><input type="text" placeholder="Name of school or college"></div>
+        </div>
+        <div class="form-row full">
+          <div class="fg"><label>Subjects &amp; Grades</label><textarea placeholder="e.g. Mathematics 78%, English 82%, Physical Science 65%, Life Sciences 71%..."></textarea></div>
+        </div>
+        <div class="form-row full">
+          <div class="fg">
+            <label>Household Monthly Income (for financial need assessment)</label>
+            <select><option>Select income range</option><option>Below R5,000/month</option><option>R5,000 – R15,000/month</option><option>R15,000 – R30,000/month</option><option>R30,000 – R60,000/month</option><option>Above R60,000/month</option></select>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="fg"><label>Motivation Statement</label><textarea placeholder="In 2-3 sentences, why do you want to study this qualification and how will it impact your community?"></textarea></div>
+        </div>
+      </div>
+
+      <!-- STEP 5: DOCUMENTS -->
+      <div class="form-step" id="step5">
+        <div class="step-hd">Upload Documents</div>
+        <div class="step-sub">Upload once — shared securely with all selected universities and bursary providers. No need to upload separately for each institution.</div>
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;display:block;margin-bottom:10px;">South African ID / Passport <span style="color:#d44">*</span></label>
+            <div class="upload-zone" onclick="triggerUpload('id-up')" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'id-up')">
+              <div class="ui">🪪</div><p>Drop ID here or <strong>click to browse</strong></p><p style="font-size:0.78rem;margin-top:4px;">PDF, JPG, PNG</p>
+              <div class="ufiles" id="id-up-list"></div>
+            </div>
+            <input type="file" id="id-up" style="display:none" accept=".pdf,.jpg,.jpeg,.png" onchange="showFile(this,'id-up')">
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;display:block;margin-bottom:10px;">Matric Certificate / Transcripts <span style="color:#d44">*</span></label>
+            <div class="upload-zone" onclick="triggerUpload('mat-up')" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'mat-up')">
+              <div class="ui">📜</div><p>Drop results here or <strong>click to browse</strong></p>
+              <div class="ufiles" id="mat-up-list"></div>
+            </div>
+            <input type="file" id="mat-up" style="display:none" accept=".pdf,.jpg,.jpeg,.png" onchange="showFile(this,'mat-up')">
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;display:block;margin-bottom:10px;">Proof of Income / SASSA Letter <span style="color:var(--muted);font-weight:400">(recommended for bursaries)</span></label>
+            <div class="upload-zone" onclick="triggerUpload('inc-up')" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'inc-up')">
+              <div class="ui">💳</div><p>Payslip, SASSA letter or bank statement — <strong>click to browse</strong></p>
+              <div class="ufiles" id="inc-up-list"></div>
+            </div>
+            <input type="file" id="inc-up" style="display:none" accept=".pdf,.jpg,.jpeg,.png" onchange="showFile(this,'inc-up')">
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6: REVIEW -->
+      <div class="form-step" id="step6">
+        <div class="step-hd">Review &amp; Submit</div>
+        <div class="step-sub">Check your details below, then hit submit. Your application goes to all selected universities and bursaries simultaneously.</div>
+        <div class="rev-block">
+          <h4>👤 Personal Details</h4>
+          <div class="rev-row">
+            <div class="rv"><label>Full Name</label><span id="rev-name">—</span></div>
+            <div class="rv"><label>Field of Study</label><span id="rev-field">—</span></div>
+          </div>
+        </div>
+        <div class="rev-block">
+          <h4>🏛️ Universities Selected</h4>
+          <div class="tag-list" id="rev-unis"><span style="color:var(--muted);font-size:0.85rem;">None selected</span></div>
+        </div>
+        <div class="rev-block">
+          <h4>💰 Bursaries Applied</h4>
+          <div class="tag-list" id="rev-bursaries"><span style="color:var(--muted);font-size:0.85rem;">None selected</span></div>
+        </div>
+        <div class="consent-row">
+          <input type="checkbox" id="consent">
+          <label for="consent">I confirm all information is accurate. I consent to UniApply sharing my application and documents with my selected universities and bursary providers. I agree to the <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>. UniApply is POPIA-compliant.</label>
+        </div>
+        <div class="info-note">
+          <span style="font-size:1.2rem;">🚀</span>
+          <span>After submission, you'll receive confirmation via <strong>email and WhatsApp</strong> with your reference number and a summary of all applications sent.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div style="display:none;" id="successState">
+      <div class="success-state">
+        <div class="suc-icon">🎉</div>
+        <h3>Application Submitted!</h3>
+        <p id="submitSummary">Your application has been submitted. You'll receive confirmation shortly.</p>
+        <div class="sref" id="appRef">APP-2026-00000</div>
+        <div class="stags" id="successTags"></div>
+        <div class="sacts">
+          <a href="https://wa.me/27600000000" class="btn-wa" style="font-size:0.9rem;padding:12px 22px;">Track on WhatsApp</a>
+          <button onclick="resetForm()" style="padding:12px 22px;border-radius:100px;border:1.5px solid var(--border);background:#fff;font-size:0.88rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;">Apply Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-footer" id="formFooter">
+      <button class="btn-back" id="btnBack" onclick="prevStep()" style="visibility:hidden">← Back</button>
+      <div style="font-size:0.8rem;color:var(--muted);">Step <span id="stepCount">1</span> of 6</div>
+      <button class="btn-next" id="btnNext" onclick="nextStep()">Continue →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-sec" id="faq">
+  <div style="text-align:center;">
+    <div class="sec-tag">FAQ</div>
+    <h2 class="sec-title">Common questions</h2>
+  </div>
+  <div class="faq-grid">
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I really apply to multiple universities at once? <span class="faq-tog">+</span></div>
+      <div class="faq-a">Yes — that's our core feature. Select up to 5 universities from our network of 50+ institutions. Your single application, documents, and profile are submitted to each one simultaneously. No repeated forms.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">How does the bursary matching work? <span class="faq-tog">+</span></div>
+      <div class="faq-a">Once you complete your profile — field of study, grades, income — UniApply shows you every bursary you qualify for. Select any or all of them and they're submitted as part of your single application. No separate forms required.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is UniApply free to use? <span class="faq-tog">+</span></div>
+      <div class="faq-a">Completely free for students. UniApply is funded by our university and bursary partners who pay to connect with qualified applicants. You will never be charged anything.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">How does the WhatsApp bot handle multiple applications? <span class="faq-tog">+</span></div>
+      <div class="faq-a">Our WhatsApp bot guides you conversationally through selecting multiple universities and bursaries — just like the website form. You can send photos of your documents via WhatsApp. Supports English, Zulu &amp; Afrikaans.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Do I need to upload documents for each university separately? <span class="faq-tog">+</span></div>
+      <div class="faq-a">No — that's the beauty of UniApply. You upload your ID, matric certificate, and proof of income once. We securely share them with every university and bursary provider you've selected. One upload, everywhere.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is my personal information secure? <span class="faq-tog">+</span></div>
+      <div class="faq-a">Yes. All data is encrypted in transit and at rest. We share your information only with the universities and bursary providers you specifically select. We never sell data to third parties and are fully POPIA-compliant.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="#" class="logo">Uni<span>Apply</span></a>
+  <p>One application. Multiple universities. Multiple bursaries.<br>Making tertiary education accessible for every South African learner.</p>
+  <p style="margin-top:12px;"><a href="#">Privacy Policy</a> · <a href="#">Terms of Service</a> · <a href="#">Contact Us</a> · <a href="mailto:hello@uniapply.co.za">hello@uniapply.co.za</a></p>
+  <p style="margin-top:18px;font-size:0.78rem;opacity:0.35;">© 2026 UniApply. All rights reserved. POPIA Compliant.</p>
+</footer>
+
+<script>
+  let currentStep = 1, totalSteps = 6;
+  let selectedUnis = [], selectedBursaries = [];
+
+  function updateProgress() {
+    document.getElementById('stepCount').textContent = currentStep;
+    for (let i = 1; i <= totalSteps; i++) {
+      const dot = document.getElementById('pd' + i);
+      const lbl = document.getElementById('pl' + i);
+      if (!dot) continue;
+      dot.className = 'pd ' + (i < currentStep ? 'dn' : i === currentStep ? 'act' : 'pn');
+      lbl.className = 'pl' + (i === currentStep ? ' act' : '');
+      const line = document.getElementById('pln' + i);
+      if (line) line.className = 'pline' + (i < currentStep ? ' dn' : '');
+    }
+    document.getElementById('btnBack').style.visibility = currentStep > 1 ? 'visible' : 'hidden';
+    document.getElementById('btnNext').textContent = currentStep === totalSteps ? '🚀 Submit All Applications' : 'Continue →';
+  }
+
+  function nextStep() {
+    if (currentStep === totalSteps) { submitApp(); return; }
+    document.getElementById('step' + currentStep).classList.remove('active');
+    currentStep++;
+    document.getElementById('step' + currentStep).classList.add('active');
+    if (currentStep === totalSteps) populateReview();
+    updateProgress();
+    document.querySelector('.apply-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function prevStep() {
+    if (currentStep <= 1) return;
+    document.getElementById('step' + currentStep).classList.remove('active');
+    currentStep--;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress();
+  }
+
+  function populateReview() {
+    const fn = document.getElementById('fname').value || '—';
+    const ln = document.getElementById('lname').value || '';
+    document.getElementById('rev-name').textContent = (fn + ' ' + ln).trim();
+    const f = document.getElementById('fieldOfStudy');
+    document.getElementById('rev-field').textContent = f ? f.value : '—';
+    const ud = document.getElementById('rev-unis');
+    ud.innerHTML = selectedUnis.length ? selectedUnis.map(u => `<span class="tu">${u}</span>`).join('') : '<span style="color:var(--muted);font-size:0.85rem;">None selected</span>';
+    const bd = document.getElementById('rev-bursaries');
+    bd.innerHTML = selectedBursaries.length ? selectedBursaries.map(b => `<span class="tb">${b}</span>`).join('') : '<span style="color:var(--muted);font-size:0.85rem;">None selected</span>';
+  }
+
+  function toggleUni(el, name) {
+    if (el.classList.contains('sel')) {
+      el.classList.remove('sel'); selectedUnis = selectedUnis.filter(u => u !== name);
+    } else {
+      if (selectedUnis.length >= 5) { alert('Maximum 5 universities allowed.'); return; }
+      el.classList.add('sel'); selectedUnis.push(name);
+    }
+    document.getElementById('uniCounter').textContent = `🏛️ ${selectedUnis.length} of 5 selected`;
+  }
+
+  function toggleBursary(el, name) {
+    if (el.classList.contains('sel')) {
+      el.classList.remove('sel'); selectedBursaries = selectedBursaries.filter(b => b !== name);
+    } else {
+      el.classList.add('sel'); selectedBursaries.push(name);
+    }
+    document.getElementById('bursaryCounter').textContent = `💰 ${selectedBursaries.length} selected`;
+  }
+
+  async function submitApp() {
+  // Show loading state
+  document.getElementById("btnNext").textContent = "⏳ Submitting...";
+  document.getElementById("btnNext").disabled = true;
+
+
+  try {
+    // 1. Generate reference number
+    const ref = "APP-" + new Date().getFullYear() + "-" + Math.floor(10000 + Math.random() * 90000);
+
+
+    // 2. Collect form values
+    const payload = {
+      first_name:     document.getElementById("fname").value,
+      last_name:      document.getElementById("lname").value,
+      email:          document.querySelector('input[type="email"]').value,
+      phone:          document.querySelector('input[type="tel"]').value,
+      field_of_study: document.getElementById("fieldOfStudy").value,
+      universities:   selectedUnis,
+      bursaries:      selectedBursaries,
+      status:         "pending",
+      reference_num:  ref,
+    };
+
+
+    // 3. Upload ID document (if provided)
+    const idFile = document.getElementById("id-up").files[0];
+    if (idFile) {
+      const { data } = await db.storage
+        .from("application-docs")
+        .upload(`${ref}/id-${idFile.name}`, idFile);
+      if (data) payload.id_doc_url = data.path;
+    }
+
+
+    // 4. Upload matric document (if provided)
+    const matFile = document.getElementById("mat-up").files[0];
+    if (matFile) {
+      const { data } = await db.storage
+        .from("application-docs")
+        .upload(`${ref}/matric-${matFile.name}`, matFile);
+      if (data) payload.matric_doc_url = data.path;
+    }
+
+
+    // 5. Save application to database
+    const { error } = await db.from("applications").insert([payload]);
+    if (error) throw error;
+
+
+    // 6. Show success state
+    document.getElementById("appRef").textContent = ref;
+    document.getElementById("submitSummary").textContent =
+      `Submitted to ${selectedUnis.length} universities and ${selectedBursaries.length} bursaries. Check your email for confirmation.`;
+
+
+    document.getElementById("formFooter").style.display = "none";
+    document.getElementById("formBody").style.display = "none";
+    document.querySelector(".progress-bar").style.display = "none";
+    document.getElementById("successState").style.display = "block";
+
+
+  } catch (err) {
+    alert("Something went wrong: " + err.message + "\nPlease try again.");
+    document.getElementById("btnNext").textContent = "🚀 Submit All Applications";
+    document.getElementById("btnNext").disabled = false;
+  }
+}
+
+
+  function resetForm() {
+    currentStep = 1; selectedUnis = []; selectedBursaries = [];
+    document.getElementById('successState').style.display = 'none';
+    document.getElementById('formFooter').style.display = 'flex';
+    document.getElementById('formBody').style.display = 'block';
+    document.querySelector('.progress-bar').style.display = 'flex';
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.uni-card').forEach(c => c.classList.remove('sel'));
+    document.querySelectorAll('.bur-sel-card').forEach(c => c.classList.remove('sel'));
+    document.getElementById('step1').classList.add('active');
+    document.getElementById('uniCounter').textContent = '🏛️ 0 of 5 selected';
+    document.getElementById('bursaryCounter').textContent = '💰 0 selected';
+    updateProgress();
+  }
+
+  function triggerUpload(id) { document.getElementById(id).click(); }
+
+  function showFile(input, id) {
+    const list = document.getElementById(id + '-list');
+    Array.from(input.files).forEach(file => {
+      const div = document.createElement('div');
+      div.className = 'ufile';
+      div.innerHTML = `<span>📄</span><span class="ufn">${file.name}</span><span style="color:var(--muted);font-size:0.75rem;">${(file.size/1024).toFixed(0)}KB</span><span class="ufr" onclick="this.parentElement.remove()">✕</span>`;
+      list.appendChild(div);
+    });
+  }
+
+  function handleDrop(event, id) {
+    event.preventDefault(); event.currentTarget.classList.remove('drag-over');
+    const input = document.getElementById(id);
+    const dt = new DataTransfer();
+    Array.from(event.dataTransfer.files).forEach(f => dt.items.add(f));
+    input.files = dt.files; showFile(input, id);
+  }
+
+  function toggleFaq(el) {
+    el.classList.toggle('open');
+    el.querySelector('.faq-tog').textContent = el.classList.contains('open') ? '−' : '+';
+  }
+
+  updateProgress();
+
+  // Scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.pillar, .bur-card, .bi-check, .vs-card, .ch-card').forEach(el => {
+    el.style.transition = 'opacity 0.55s ease, transform 0.55s ease, box-shadow 0.25s';
+    obs.observe(el);
+  });
+// ── Supabase Configuration ────────────────────────────────────────
+const SUPABASE_URL = "https://obbomrsbzjujfroyouvm.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9iYm9tcnNiemp1amZyb3lvdXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1OTQxODMsImV4cCI6MjA4OTE3MDE4M30.ietPXbzEuWmc9etXPjlpD6h3VUG3cADTy6D6NF3dUPQ";
+
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+
+</script>
+</body>
+</html>
