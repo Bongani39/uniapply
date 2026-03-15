@@ -1101,6 +1101,17 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
     // 5. Save application to database
     const { error } = await db.from("applications").insert([payload]);
     if (error) throw error;
+// Send confirmation email via Supabase Edge Function
+// (See Step 7 for setting up the Edge Function)
+await db.functions.invoke("send-confirmation", {
+  body: {
+    to:        payload.email,
+    name:      payload.first_name,
+    ref:       ref,
+    unis:      selectedUnis,
+    bursaries: selectedBursaries,
+  }
+});
 
 
     // 6. Show success state
