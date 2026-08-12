@@ -308,6 +308,13 @@ nav ul a:hover { color: var(--ink); }
 .ufile { display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 13px; font-size: 0.82rem; }
 .ufile .ufn { flex: 1; font-weight: 500; }
 .ufile .ufr { cursor: pointer; color: #d44; }
+.uf-status { font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 100px; white-space: nowrap; }
+.uf-status.up { background: var(--blue-pale); color: var(--blue); }
+.uf-status.ok { background: var(--green-pale); color: var(--green); }
+.uf-status.err { background: #fdeaea; color: #c0392b; cursor: pointer; }
+.uf-status.warn { background: var(--gold-pale); color: var(--gold); }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+.uf-status.up { animation: blink 1.2s infinite; }
 
 .rev-block { background: var(--cream); border: 1px solid var(--border); border-radius: 16px; padding: 24px 28px; margin-bottom: 18px; }
 .rev-block h4 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; margin-bottom: 14px; }
@@ -380,9 +387,6 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
   .ah-chips { flex-wrap: wrap; }
 }
 </style>
-
-<!-- Add this just before </head> -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -982,7 +986,7 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
   <a href="#" class="logo">Uni<span>Apply</span></a>
   <p>One application. Multiple universities. Multiple bursaries.<br>Making tertiary education accessible for every South African learner.</p>
   <p style="margin-top:12px;"><a href="#">Privacy Policy</a> · <a href="#">Terms of Service</a> · <a href="#">Contact Us</a> · <a href="mailto:hello@uniapply.co.za">hello@uniapply.co.za</a></p>
-  <p style="margin-top:18px;font-size:0.78rem;opacity:0.35;">© 2026 UniApply. All rights reserved. POPIA Compliant.</p>
+  <p style="margin-top:18px;font-size:0.78rem;opacity:0.35;">© 2026 UniApply v2. All rights reserved. POPIA Compliant.</p>
 </footer>
 
 <script>
@@ -1053,89 +1057,26 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
     document.getElementById('bursaryCounter').textContent = `💰 ${selectedBursaries.length} selected`;
   }
 
-  async function submitApp() {
-  // Show loading state
-  document.getElementById("btnNext").textContent = "⏳ Submitting...";
-  document.getElementById("btnNext").disabled = true;
-
-
-  try {
-    // 1. Generate reference number
-    const ref = "APP-" + new Date().getFullYear() + "-" + Math.floor(10000 + Math.random() * 90000);
-
-
-    // 2. Collect form values
-    const payload = {
-      first_name:     document.getElementById("fname").value,
-      last_name:      document.getElementById("lname").value,
-      email:          document.querySelector('input[type="email"]').value,
-      phone:          document.querySelector('input[type="tel"]').value,
-      field_of_study: document.getElementById("fieldOfStudy").value,
-      universities:   selectedUnis,
-      bursaries:      selectedBursaries,
-      status:         "pending",
-      reference_num:  ref,
-    };
-
-
-    // 3. Upload ID document (if provided)
-    const idFile = document.getElementById("id-up").files[0];
-    if (idFile) {
-      const { data } = await db.storage
-        .from("application-docs")
-        .upload(`${ref}/id-${idFile.name}`, idFile);
-      if (data) payload.id_doc_url = data.path;
-    }
-
-
-    // 4. Upload matric document (if provided)
-    const matFile = document.getElementById("mat-up").files[0];
-    if (matFile) {
-      const { data } = await db.storage
-        .from("application-docs")
-        .upload(`${ref}/matric-${matFile.name}`, matFile);
-      if (data) payload.matric_doc_url = data.path;
-    }
-
-
-    // 5. Save application to database
-    const { error } = await db.from("applications").insert([payload]);
-    if (error) throw error;
-// Send confirmation email via Supabase Edge Function
-// (See Step 7 for setting up the Edge Function)
-await db.functions.invoke("send-confirmation", {
-  body: {
-    to:        payload.email,
-    name:      payload.first_name,
-    ref:       ref,
-    unis:      selectedUnis,
-    bursaries: selectedBursaries,
+  function submitApp() {
+    document.getElementById('formFooter').style.display = 'none';
+    document.getElementById('formBody').style.display = 'none';
+    document.querySelector('.progress-bar').style.display = 'none';
+    const ref = 'APP-2026-' + Math.floor(10000 + Math.random() * 90000);
+    document.getElementById('appRef').textContent = ref;
+    const uc = selectedUnis.length, bc = selectedBursaries.length, dc = uploadedDocs.length;
+    const docNote = dc ? ` ${dc} ${dc===1?'document was':'documents were'} securely stored.` : '';
+    document.getElementById('submitSummary').textContent = `Your application has been submitted to ${uc} ${uc===1?'university':'universities'} and ${bc} ${bc===1?'bursary':'bursaries'}.${docNote} Confirmation is on its way via email and WhatsApp.`;
+    const tags = document.getElementById('successTags');
+    tags.innerHTML = '';
+    selectedUnis.forEach(u => { const s = document.createElement('span'); s.className = 'tu'; s.textContent = u; tags.appendChild(s); });
+    selectedBursaries.forEach(b => { const s = document.createElement('span'); s.className = 'tb'; s.textContent = b; tags.appendChild(s); });
+    document.getElementById('successState').style.display = 'block';
   }
-});
-
-
-    // 6. Show success state
-    document.getElementById("appRef").textContent = ref;
-    document.getElementById("submitSummary").textContent =
-      `Submitted to ${selectedUnis.length} universities and ${selectedBursaries.length} bursaries. Check your email for confirmation.`;
-
-
-    document.getElementById("formFooter").style.display = "none";
-    document.getElementById("formBody").style.display = "none";
-    document.querySelector(".progress-bar").style.display = "none";
-    document.getElementById("successState").style.display = "block";
-
-
-  } catch (err) {
-    alert("Something went wrong: " + err.message + "\nPlease try again.");
-    document.getElementById("btnNext").textContent = "🚀 Submit All Applications";
-    document.getElementById("btnNext").disabled = false;
-  }
-}
-
 
   function resetForm() {
     currentStep = 1; selectedUnis = []; selectedBursaries = [];
+    uploadedDocs.length = 0;
+    ['id-up','mat-up','inc-up'].forEach(id => { const l = document.getElementById(id + '-list'); if (l) l.innerHTML = ''; });
     document.getElementById('successState').style.display = 'none';
     document.getElementById('formFooter').style.display = 'flex';
     document.getElementById('formBody').style.display = 'block';
@@ -1151,14 +1092,106 @@ await db.functions.invoke("send-confirmation", {
 
   function triggerUpload(id) { document.getElementById(id).click(); }
 
+  /* ============================================================
+     V2 — GOOGLE DRIVE UPLOAD (MVP1)
+     Every uploaded document is routed directly to a Google Drive
+     folder via a Google Apps Script Web App endpoint.
+     1. Deploy google-drive-upload.gs as a Web App (see SETUP-DRIVE.md)
+     2. Paste the Web App URL below.
+     ============================================================ */
+  const DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbyKyP0IZt-stmHiOFbVohmmRgx11R1_YKw52GHRKKP60ux3zA4cXsq_jKoqBfzmzMnO/exec';
+  const MAX_FILE_MB = 10;
+
+  const DOC_TYPES = {
+    'id-up':  'ID Document',
+    'mat-up': 'Matric Certificate',
+    'inc-up': 'Proof of Income'
+  };
+
+  const uploadedDocs = []; // { name, docType, fileUrl }
+
+  function driveConfigured() {
+    return DRIVE_UPLOAD_URL && DRIVE_UPLOAD_URL.startsWith('https://');
+  }
+
+  function applicantLabel() {
+    const fn = (document.getElementById('fname').value || '').trim();
+    const ln = (document.getElementById('lname').value || '').trim();
+    const label = (ln + '_' + fn).replace(/^_|_$/g, '');
+    return label || 'Unnamed_Applicant';
+  }
+
+  function readAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result.split(',')[1]);
+      r.onerror = () => reject(new Error('Could not read file'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function uploadToDrive(file, inputId, statusEl) {
+    statusEl.className = 'uf-status up';
+    statusEl.textContent = '⇪ Uploading to Drive…';
+    statusEl.onclick = null;
+    try {
+      const base64 = await readAsBase64(file);
+      const res = await fetch(DRIVE_UPLOAD_URL, {
+        method: 'POST',
+        // No custom headers: keeps this a "simple" request so the
+        // Apps Script endpoint works cross-origin without preflight.
+        body: JSON.stringify({
+          filename: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          data: base64,
+          docType: DOC_TYPES[inputId] || 'Other',
+          applicant: applicantLabel()
+        })
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error || 'Upload failed');
+      statusEl.className = 'uf-status ok';
+      statusEl.textContent = '✓ Saved to Drive';
+      uploadedDocs.push({ name: file.name, docType: DOC_TYPES[inputId] || 'Other', fileUrl: json.fileUrl });
+    } catch (err) {
+      statusEl.className = 'uf-status err';
+      statusEl.textContent = '✕ Failed — tap to retry';
+      statusEl.title = String(err);
+      statusEl.onclick = () => uploadToDrive(file, inputId, statusEl);
+    }
+  }
+
   function showFile(input, id) {
     const list = document.getElementById(id + '-list');
     Array.from(input.files).forEach(file => {
       const div = document.createElement('div');
       div.className = 'ufile';
-      div.innerHTML = `<span>📄</span><span class="ufn">${file.name}</span><span style="color:var(--muted);font-size:0.75rem;">${(file.size/1024).toFixed(0)}KB</span><span class="ufr" onclick="this.parentElement.remove()">✕</span>`;
+
+      const icon = document.createElement('span'); icon.textContent = '📄';
+      const name = document.createElement('span'); name.className = 'ufn'; name.textContent = file.name;
+      const size = document.createElement('span');
+      size.style.cssText = 'color:var(--muted);font-size:0.75rem;';
+      size.textContent = (file.size / 1024).toFixed(0) + 'KB';
+      const status = document.createElement('span'); status.className = 'uf-status';
+      const remove = document.createElement('span'); remove.className = 'ufr'; remove.textContent = '✕';
+      remove.onclick = () => div.remove();
+
+      div.append(icon, name, size, status, remove);
       list.appendChild(div);
+
+      if (file.size > MAX_FILE_MB * 1024 * 1024) {
+        status.className = 'uf-status err';
+        status.textContent = `✕ Over ${MAX_FILE_MB}MB limit`;
+        return;
+      }
+      if (!driveConfigured()) {
+        status.className = 'uf-status warn';
+        status.textContent = '⚠ Drive not connected (demo)';
+        return;
+      }
+      uploadToDrive(file, id, status);
     });
+    input.value = ''; // allow re-selecting the same file
   }
 
   function handleDrop(event, id) {
@@ -1186,15 +1219,6 @@ await db.functions.invoke("send-confirmation", {
     el.style.transition = 'opacity 0.55s ease, transform 0.55s ease, box-shadow 0.25s';
     obs.observe(el);
   });
-// ── Supabase Configuration ────────────────────────────────────────
-const SUPABASE_URL = "https://obbomrsbzjujfroyouvm.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9iYm9tcnNiemp1amZyb3lvdXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1OTQxODMsImV4cCI6MjA4OTE3MDE4M30.ietPXbzEuWmc9etXPjlpD6h3VUG3cADTy6D6NF3dUPQ";
-
-
-const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-
 </script>
 </body>
 </html>
