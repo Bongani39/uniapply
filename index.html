@@ -46,6 +46,30 @@ nav ul a { text-decoration: none; color: var(--muted); font-size: 0.88rem; font-
 nav ul a:hover { color: var(--ink); }
 .nav-cta { background: var(--ink); color: #fff; padding: 10px 22px; border-radius: 100px; font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: background 0.2s; }
 .nav-cta:hover { background: var(--green); }
+.nav-right { display: flex; align-items: center; gap: 18px; }
+.nav-auth { text-decoration: none; color: var(--muted); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: color 0.2s; white-space: nowrap; }
+.nav-auth:hover { color: var(--ink); }
+.nav-auth.in { color: var(--green); }
+
+/* AUTH MODAL */
+.auth-overlay { position: fixed; inset: 0; background: rgba(11,14,26,0.55); backdrop-filter: blur(6px); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+.auth-overlay.open { display: flex; }
+.auth-card { background: #fff; border-radius: 24px; width: 100%; max-width: 440px; box-shadow: 0 32px 80px rgba(11,14,26,0.35); overflow: hidden; animation: popIn 0.35s ease; }
+.auth-hd { background: linear-gradient(135deg, #0b0e1a 0%, #1a2540 100%); color: #fff; padding: 26px 30px 22px; position: relative; }
+.auth-hd h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; }
+.auth-hd p { font-size: 0.83rem; opacity: 0.55; margin-top: 4px; line-height: 1.5; }
+.auth-x { position: absolute; top: 16px; right: 18px; background: rgba(255,255,255,0.12); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 0.85rem; }
+.auth-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.auth-tab { flex: 1; padding: 13px; background: none; border: none; font-family: 'Outfit', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; transition: color 0.2s; }
+.auth-tab.act { color: var(--green); border-bottom-color: var(--green); }
+.auth-body { padding: 24px 30px 28px; display: flex; flex-direction: column; gap: 14px; }
+.auth-err { display: none; background: #fdeaea; color: #c0392b; border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; line-height: 1.5; }
+.auth-msg { display: none; background: var(--green-pale); color: var(--green); border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; line-height: 1.5; }
+.auth-btn { padding: 13px; border-radius: 100px; background: var(--green); color: #fff; border: none; font-weight: 700; font-size: 0.92rem; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background 0.2s; }
+.auth-btn:hover { background: var(--green-mid); }
+.auth-btn:disabled { opacity: 0.6; cursor: wait; }
+.auth-note { font-size: 0.72rem; color: var(--muted); text-align: center; line-height: 1.55; }
+.auth-demo { display: none; font-size: 0.72rem; color: var(--gold); background: var(--gold-pale); border: 1px solid var(--gold-border); border-radius: 10px; padding: 8px 12px; text-align: center; }
 
 /* HERO */
 .hero {
@@ -399,7 +423,10 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
     <li><a href="#channels">Apply via</a></li>
     <li><a href="#apply">Apply now</a></li>
   </ul>
-  <a href="#apply" class="nav-cta">Start Free Application →</a>
+  <div class="nav-right">
+    <a href="#" class="nav-auth" id="navAuth">Sign in</a>
+    <a href="#apply" class="nav-cta">Start Free Application →</a>
+  </div>
 </nav>
 
 <!-- HERO -->
@@ -757,7 +784,7 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
           <div class="fg"><label>Date of Birth</label><input type="date"></div>
         </div>
         <div class="form-row">
-          <div class="fg"><label>Email Address</label><input type="email" placeholder="you@email.com"></div>
+          <div class="fg"><label>Email Address</label><input type="email" placeholder="you@email.com" id="email"></div>
           <div class="fg"><label>WhatsApp / Phone Number</label><input type="tel" placeholder="+27 60 000 0000"></div>
         </div>
         <div class="form-row">
@@ -904,6 +931,7 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
           <div class="rev-row">
             <div class="rv"><label>Full Name</label><span id="rev-name">—</span></div>
             <div class="rv"><label>Field of Study</label><span id="rev-field">—</span></div>
+            <div class="rv"><label>Account</label><span id="rev-account">—</span></div>
           </div>
         </div>
         <div class="rev-block">
@@ -986,9 +1014,34 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
   <a href="#" class="logo">Uni<span>Apply</span></a>
   <p>One application. Multiple universities. Multiple bursaries.<br>Making tertiary education accessible for every South African learner.</p>
   <p style="margin-top:12px;"><a href="#">Privacy Policy</a> · <a href="#">Terms of Service</a> · <a href="#">Contact Us</a> · <a href="mailto:hello@uniapply.co.za">hello@uniapply.co.za</a></p>
-  <p style="margin-top:18px;font-size:0.78rem;opacity:0.35;">© 2026 UniApply v2. All rights reserved. POPIA Compliant.</p>
+  <p style="margin-top:18px;font-size:0.78rem;opacity:0.35;">© 2026 UniApply v3. All rights reserved. POPIA Compliant.</p>
 </footer>
 
+<!-- AUTH MODAL (v3) -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-hd">
+      <button class="auth-x" onclick="closeAuth()" aria-label="Close">✕</button>
+      <h3 id="authTitle">You're almost done! 🎓</h3>
+      <p id="authSub">Create a free account to submit your application and track every university &amp; bursary in one place.</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab act" id="tabSignup" onclick="switchAuthTab('signup')">Create account</button>
+      <button class="auth-tab" id="tabSignin" onclick="switchAuthTab('signin')">Sign in</button>
+    </div>
+    <div class="auth-body">
+      <div class="auth-demo" id="authDemo">⚠ Demo mode — Supabase not connected yet. Any email &amp; password will work.</div>
+      <div class="auth-err" id="authErr"></div>
+      <div class="auth-msg" id="authMsg"></div>
+      <div class="fg"><label>Email Address</label><input type="email" id="authEmail" placeholder="you@email.com" autocomplete="email"></div>
+      <div class="fg"><label>Password</label><input type="password" id="authPass" placeholder="At least 6 characters" autocomplete="current-password"></div>
+      <button class="auth-btn" id="authBtn" onclick="handleAuth()">Create account &amp; continue</button>
+      <div class="auth-note">Free forever for students. Your details are protected under POPIA and only shared with the institutions you select.</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   let currentStep = 1, totalSteps = 6;
   let selectedUnis = [], selectedBursaries = [];
@@ -1010,6 +1063,16 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
 
   function nextStep() {
     if (currentStep === totalSteps) { submitApp(); return; }
+    // V3: require an account just before Review & Submit
+    if (currentStep === 5 && !currentUser) {
+      resumeAfterAuth = true;
+      openAuth('signup');
+      return;
+    }
+    advanceStep();
+  }
+
+  function advanceStep() {
     document.getElementById('step' + currentStep).classList.remove('active');
     currentStep++;
     document.getElementById('step' + currentStep).classList.add('active');
@@ -1032,6 +1095,7 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
     document.getElementById('rev-name').textContent = (fn + ' ' + ln).trim();
     const f = document.getElementById('fieldOfStudy');
     document.getElementById('rev-field').textContent = f ? f.value : '—';
+    document.getElementById('rev-account').textContent = currentUser ? currentUser.email : '—';
     const ud = document.getElementById('rev-unis');
     ud.innerHTML = selectedUnis.length ? selectedUnis.map(u => `<span class="tu">${u}</span>`).join('') : '<span style="color:var(--muted);font-size:0.85rem;">None selected</span>';
     const bd = document.getElementById('rev-bursaries');
@@ -1099,7 +1163,7 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
      1. Deploy google-drive-upload.gs as a Web App (see SETUP-DRIVE.md)
      2. Paste the Web App URL below.
      ============================================================ */
-  const DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbyKyP0IZt-stmHiOFbVohmmRgx11R1_YKw52GHRKKP60ux3zA4cXsq_jKoqBfzmzMnO/exec';
+  const DRIVE_UPLOAD_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
   const MAX_FILE_MB = 10;
 
   const DOC_TYPES = {
@@ -1206,6 +1270,164 @@ footer p { font-size: 0.85rem; line-height: 1.8; }
     el.classList.toggle('open');
     el.querySelector('.faq-tog').textContent = el.classList.contains('open') ? '−' : '+';
   }
+
+  /* ============================================================
+     V3 — ACCOUNTS (Supabase Auth)
+     Students fill in the whole form freely; an account is only
+     required at the last moment — moving from Documents to
+     Review & Submit. See SETUP-AUTH.md.
+     ============================================================ */
+  const SUPABASE_URL = 'https://obbomrsbzjujfroyouvm.supabase.co/rest/v1/';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9iYm9tcnNiemp1amZyb3lvdXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1OTQxODMsImV4cCI6MjA4OTE3MDE4M30.ietPXbzEuWmc9etXPjlpD6h3VUG3cADTy6D6NF3dUPQ';
+
+  let sbClient = null;
+  let currentUser = null;      // { email, id? }
+  let authMode = 'signup';     // 'signup' | 'signin'
+  let resumeAfterAuth = false; // continue to Review after successful auth
+
+  function supaConfigured() {
+    return SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 20;
+  }
+
+  function initAuth() {
+    updateNavAuth();
+    if (!supaConfigured() || !window.supabase) return;
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    sbClient.auth.getSession().then(({ data }) => {
+      if (data && data.session) setUser(data.session.user);
+    });
+    sbClient.auth.onAuthStateChange((_event, session) => {
+      if (session) setUser(session.user);
+    });
+  }
+
+  function setUser(user) {
+    currentUser = { email: user.email, id: user.id || null };
+    updateNavAuth();
+  }
+
+  function updateNavAuth() {
+    const el = document.getElementById('navAuth');
+    if (currentUser) {
+      el.textContent = '👤 ' + currentUser.email.split('@')[0] + ' · Sign out';
+      el.classList.add('in');
+      el.onclick = (e) => { e.preventDefault(); signOutUser(); };
+    } else {
+      el.textContent = 'Sign in';
+      el.classList.remove('in');
+      el.onclick = (e) => { e.preventDefault(); openAuth('signin'); };
+    }
+  }
+
+  async function signOutUser() {
+    if (sbClient) { try { await sbClient.auth.signOut(); } catch (_) {} }
+    currentUser = null;
+    updateNavAuth();
+  }
+
+  function openAuth(mode) {
+    switchAuthTab(mode || 'signup');
+    // Prefill from the form's email field if the student already typed it
+    const formEmail = document.getElementById('email').value.trim();
+    if (formEmail && !document.getElementById('authEmail').value) {
+      document.getElementById('authEmail').value = formEmail;
+    }
+    document.getElementById('authDemo').style.display = supaConfigured() ? 'none' : 'block';
+    hideAuthNotices();
+    document.getElementById('authOverlay').classList.add('open');
+    document.getElementById('authEmail').focus();
+  }
+
+  function closeAuth() {
+    document.getElementById('authOverlay').classList.remove('open');
+    resumeAfterAuth = false; // cancelled — stay on the Documents step
+  }
+
+  function switchAuthTab(mode) {
+    authMode = mode;
+    document.getElementById('tabSignup').className = 'auth-tab' + (mode === 'signup' ? ' act' : '');
+    document.getElementById('tabSignin').className = 'auth-tab' + (mode === 'signin' ? ' act' : '');
+    document.getElementById('authBtn').innerHTML = mode === 'signup' ? 'Create account &amp; continue' : 'Sign in &amp; continue';
+    document.getElementById('authTitle').textContent = mode === 'signup' ? "You're almost done! 🎓" : 'Welcome back 👋';
+    document.getElementById('authSub').textContent = mode === 'signup'
+      ? 'Create a free account to submit your application and track every university & bursary in one place.'
+      : 'Sign in to submit your application and see all your tracked applications.';
+    hideAuthNotices();
+  }
+
+  function hideAuthNotices() {
+    document.getElementById('authErr').style.display = 'none';
+    document.getElementById('authMsg').style.display = 'none';
+  }
+
+  function showAuthErr(text) {
+    const el = document.getElementById('authErr');
+    el.textContent = text; el.style.display = 'block';
+    document.getElementById('authMsg').style.display = 'none';
+  }
+
+  function showAuthMsg(text) {
+    const el = document.getElementById('authMsg');
+    el.textContent = text; el.style.display = 'block';
+    document.getElementById('authErr').style.display = 'none';
+  }
+
+  async function handleAuth() {
+    const email = document.getElementById('authEmail').value.trim();
+    const pass = document.getElementById('authPass').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthErr('Please enter a valid email address.'); return; }
+    if (pass.length < 6) { showAuthErr('Password must be at least 6 characters.'); return; }
+
+    const btn = document.getElementById('authBtn');
+    const original = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'One moment…';
+
+    try {
+      if (!supaConfigured()) {
+        // Demo mode: simulate an account so the flow is fully demoable
+        setUser({ email });
+        finishAuth();
+        return;
+      }
+      if (authMode === 'signup') {
+        const { data, error } = await sbClient.auth.signUp({ email, password: pass });
+        if (error) throw error;
+        if (!data.session) {
+          // Email confirmation is switched on in Supabase
+          switchAuthTab('signin');
+          showAuthMsg('Almost there — check your inbox for a confirmation link, then sign in here.');
+          return;
+        }
+        setUser(data.user);
+        finishAuth();
+      } else {
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
+        if (error) throw error;
+        setUser(data.user);
+        finishAuth();
+      }
+    } catch (err) {
+      showAuthErr(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false; btn.innerHTML = original;
+    }
+  }
+
+  function finishAuth() {
+    document.getElementById('authOverlay').classList.remove('open');
+    document.getElementById('authPass').value = '';
+    if (resumeAfterAuth) {
+      resumeAfterAuth = false;
+      advanceStep(); // carry on to Review & Submit
+    }
+  }
+
+  // Close when clicking the dark backdrop
+  document.getElementById('authOverlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeAuth();
+  });
+
+  initAuth();
 
   updateProgress();
 
